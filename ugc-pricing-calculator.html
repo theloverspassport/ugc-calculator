@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UGC Pricing Calculator | The Creator Passport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=DM+Sans:wght@400;500;600;700&family=PT+Mono&display=swap" rel="stylesheet">
+<style>
+  /* The Creator Passport — Brand System */
+  :root {
+    --coral: #EA6A54;
+    --coral-dark: #d45a45;
+    --sorbet: #F9D9CD;
+    --cream: #F9F1ED;
+    --sky: #97B4E8;
+    --forest: #274C3D;
+    --grass: #1A9562;
+    --gold: #CB9D40;
+    --black: #231F20;
+    --black-soft: #4A4546;
+    --muted: #8C8485;
+    --border: #EFE2DA;
+    --white: #FFFFFF;
+    --shadow: 0 8px 32px rgba(35, 31, 32, 0.08);
+    --shadow-sm: 0 2px 8px rgba(35, 31, 32, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--cream);
+    color: var(--black);
+    line-height: 1.55;
+    padding: 0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Airmail diagonal stripe pattern (Coral / Sky) */
+  .stripe-bar {
+    height: 14px;
+    background-image: repeating-linear-gradient(
+      -55deg,
+      var(--coral) 0px, var(--coral) 18px,
+      var(--cream) 18px, var(--cream) 22px,
+      var(--sky) 22px, var(--sky) 40px,
+      var(--cream) 40px, var(--cream) 44px
+    );
+  }
+
+  .wrapper {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 36px 18px 60px;
+  }
+
+  /* Hero */
+  header.hero {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .eyebrow {
+    font-family: 'PT Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 14px;
+  }
+
+  header.hero h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    color: var(--coral);
+    margin-bottom: 12px;
+  }
+
+  header.hero h1 .the {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.42em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: 0.7em;
+    margin-right: 0.15em;
+  }
+
+  header.hero .tagline {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: clamp(16px, 1.8vw, 18px);
+    color: var(--black);
+    max-width: 640px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  header.hero .subtagline {
+    color: var(--black-soft);
+    font-size: 15px;
+    max-width: 560px;
+    margin: 10px auto 0;
+  }
+
+  /* Layout grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 920px) {
+    .grid {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: start;
+    }
+    .summary-card { position: sticky; top: 24px; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Sections within input card */
+  .section {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .section:first-child { padding-top: 4px; }
+  .section:last-child { border-bottom: none; padding-bottom: 4px; }
+
+  .section-label {
+    font-family: 'PT Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--coral);
+    margin-bottom: 8px;
+  }
+
+  .section h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.15;
+    margin-bottom: 6px;
+    color: var(--black);
+    letter-spacing: -0.01em;
+  }
+
+  .section .helper {
+    font-size: 14px;
+    color: var(--black-soft);
+    margin-bottom: 16px;
+    line-height: 1.55;
+  }
+
+  /* Pill radio buttons */
+  .pill-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pill-row input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pill {
+    flex: 1;
+    min-width: 110px;
+    padding: 14px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--cream);
+    cursor: pointer;
+    text-align: center;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--black-soft);
+    transition: all 0.18s ease;
+  }
+
+  .pill:hover {
+    border-color: var(--coral);
+    color: var(--black);
+  }
+
+  .pill-row input[type="radio"]:checked + .pill {
+    background: var(--coral);
+    color: var(--white);
+    border-color: var(--coral);
+    box-shadow: 0 4px 12px rgba(234, 106, 84, 0.3);
+  }
+
+  /* Inputs */
+  .input-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .input-group label {
+    flex: 1;
+    font-size: 14px;
+    color: var(--black);
+    font-weight: 500;
+  }
+
+  .input-group label small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 3px;
+    font-weight: 400;
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 10px;
+    transition: border-color 0.15s ease;
+  }
+  .input-wrap:focus-within { border-color: var(--coral); }
+
+  .input-wrap .prefix {
+    color: var(--black-soft);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  input[type="number"], input[type="text"] {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 8px 4px;
+    border: none;
+    background: transparent;
+    color: var(--black);
+    width: 80px;
+    text-align: right;
+    outline: none;
+  }
+
+  /* Toggle switches */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 6px 0;
+  }
+
+  .toggle-row .label-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--black);
+  }
+
+  .toggle-row .label-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: block;
+    margin-top: 3px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .switch input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #D9CFC7;
+    border-radius: 999px;
+    transition: 0.2s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  .switch input:checked + .slider { background: var(--coral); }
+  .switch input:checked + .slider::before { transform: translateX(22px); }
+
+  /* Conditional sub-inputs */
+  .sub-input {
+    margin-top: 14px;
+    padding: 16px 18px;
+    background: var(--sorbet);
+    border-radius: 12px;
+    display: none;
+  }
+  .sub-input.show { display: block; }
+  .sub-input .input-group { margin-top: 0; }
+
+  /* Warning callout (perpetuity) */
+  .warning-box {
+    background: var(--sorbet);
+    border: 1.5px solid var(--coral);
+    border-left: 4px solid var(--coral);
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    color: var(--black-soft);
+    line-height: 1.5;
+  }
+  .warning-box strong {
+    color: var(--black);
+    display: block;
+    margin-bottom: 4px;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* === SUMMARY CARD === */
+  .summary-card {
+    background: var(--white);
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .summary-header {
+    background: var(--coral);
+    color: var(--white);
+    padding: 24px 28px 22px;
+    position: relative;
+  }
+
+  .summary-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background-image: repeating-linear-gradient(
+      -55deg,
+      var(--cream) 0px, var(--cream) 6px,
+      var(--coral) 6px, var(--coral) 14px,
+      var(--cream) 14px, var(--cream) 18px,
+      var(--sky) 18px, var(--sky) 26px
+    );
+    opacity: 0.95;
+  }
+
+  .summary-header .eyebrow {
+    color: var(--sorbet);
+    margin-top: 8px;
+    margin-bottom: 6px;
+  }
+
+  .summary-header h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .summary-body {
+    padding: 22px 28px 28px;
+  }
+
+  .line-items {
+    margin-bottom: 22px;
+  }
+
+  .line-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 14px;
+  }
+
+  .line-item:last-child { border-bottom: none; }
+
+  .line-item .label {
+    color: var(--black);
+    font-weight: 500;
+  }
+
+  .line-item .label small {
+    display: block;
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 3px;
+    font-weight: 400;
+    font-family: 'PT Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .line-item .amount {
+    font-weight: 700;
+    color: var(--black);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-size: 15px;
+  }
+
+  .line-item.discount .amount { color: var(--grass); }
+  .line-item.perpetuity { background: rgba(234,106,84,0.08); margin: 0 -10px; padding: 12px 10px; border-radius: 8px; }
+  .line-item.perpetuity .amount { color: var(--coral); }
+
+  /* Total block */
+  .total-block {
+    background: var(--gold);
+    color: var(--black);
+    padding: 22px;
+    border-radius: 14px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .total-block::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 6px;
+    background-image: repeating-linear-gradient(
+      -55deg,
+      var(--coral) 0px, var(--coral) 10px,
+      var(--cream) 10px, var(--cream) 14px,
+      var(--sky) 14px, var(--sky) 24px,
+      var(--cream) 24px, var(--cream) 28px
+    );
+  }
+
+  .total-block .total-label {
+    font-family: 'PT Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 8px;
+    color: var(--white);
+    opacity: 0.95;
+  }
+
+  .total-block .total-amount {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 46px;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    color: var(--white);
+  }
+
+  .total-block .per-video {
+    font-size: 12px;
+    opacity: 0.95;
+    margin-top: 8px;
+    font-family: 'PT Mono', monospace;
+    letter-spacing: 0.05em;
+    color: var(--white);
+  }
+
+  /* Action buttons */
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 14px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .btn:hover {
+    background: var(--sorbet);
+    border-color: var(--coral);
+  }
+
+  .btn.primary {
+    background: var(--coral);
+    color: var(--white);
+    border-color: var(--coral);
+  }
+  .btn.primary:hover {
+    background: var(--coral-dark);
+    border-color: var(--coral-dark);
+  }
+
+  /* Tip callout */
+  .tip {
+    background: var(--sorbet);
+    border-left: 3px solid var(--coral);
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--black-soft);
+    margin-top: 16px;
+    line-height: 1.55;
+  }
+  .tip strong {
+    color: var(--black);
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 14px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'PT Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  footer .stamp {
+    display: inline-block;
+    width: 220px;
+    max-width: 80vw;
+    margin-bottom: 14px;
+    transform: rotate(-5deg);
+    filter: drop-shadow(0 4px 10px rgba(35,31,32,0.12));
+  }
+  footer .stamp img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  footer .copyright {
+    margin-top: 18px;
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  footer .copyright .copy-line {
+    font-family: 'PT Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--black-soft);
+    margin-bottom: 6px;
+  }
+
+  footer .copyright .copy-fineprint {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: white; padding: 0; }
+    .stripe-bar, .input-card, .actions, footer { display: none; }
+    .grid { grid-template-columns: 1fr; }
+    .summary-card { box-shadow: none; border: 1px solid #ccc; }
+    .total-block { background: white; color: black; border: 2px solid black; }
+    .total-block .total-label, .total-block .total-amount, .total-block .per-video { color: black; }
+  }
+</style>
+</head>
+<body>
+  <div class="stripe-bar"></div>
+
+  <div class="wrapper">
+    <header class="hero">
+      <div class="eyebrow">The Creator Passport</div>
+      <h1><span class="the">The</span>UGC Pricing Calculator</h1>
+      <p class="tagline">You're not just selling a video. You're selling content, strategy, and the rights for a brand to use it.</p>
+      <p class="subtagline">Build a quote you can confidently send — no second-guessing required.</p>
+    </header>
+
+    <div class="grid">
+      <!-- INPUT CARD -->
+      <div class="card input-card">
+
+        <!-- Step 1: Experience -->
+        <div class="section">
+          <div class="section-label">Step 01</div>
+          <h3>Your experience level</h3>
+          <p class="helper">This sets a recommended starting base rate. You can always adjust it below to match your worth.</p>
+          <div class="pill-row">
+            <input type="radio" name="experience" id="exp-beg" value="beginner" checked>
+            <label for="exp-beg" class="pill">Beginner</label>
+            <input type="radio" name="experience" id="exp-int" value="intermediate">
+            <label for="exp-int" class="pill">Intermediate</label>
+            <input type="radio" name="experience" id="exp-adv" value="advanced">
+            <label for="exp-adv" class="pill">Advanced</label>
+          </div>
+
+          <div class="input-group">
+            <label for="baseRate">Base production rate
+              <small>Covers filming and editing time. If a video will take more than a couple of hours to shoot and edit, charge more — accommodate for your time on complex shoots vs. something quick and easy.</small>
+            </label>
+            <div class="input-wrap">
+              <span class="prefix">$</span>
+              <input type="number" id="baseRate" min="0" step="50" value="250">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Videos -->
+        <div class="section">
+          <div class="section-label">Step 02</div>
+          <h3>Number of videos</h3>
+          <p class="helper">Bundles are powerful. Always try to sell more than one.</p>
+          <div class="input-group">
+            <label for="numVideos">How many UGC videos?</label>
+            <div class="input-wrap">
+              <input type="number" id="numVideos" min="1" step="1" value="1">
+            </div>
+          </div>
+
+          <div class="toggle-row" style="margin-top:18px;">
+            <div>
+              <span class="label-text">Apply 10% package discount</span>
+              <span class="label-sub">Recommended for 3–5+ video bundles</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="packageDiscount">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 3: Organic Licensing -->
+        <div class="section">
+          <div class="section-label">Step 03</div>
+          <h3>Organic licensing</h3>
+          <p class="helper">3 months of organic social usage is included in your base rate. After that, charge 15% of base rate per extra month.</p>
+
+          <div class="toggle-row">
+            <div>
+              <span class="label-text">Brand wants extended organic usage</span>
+              <span class="label-sub">Beyond the 3 months included</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="extendedOrganic">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="sub-input" id="extendedOrganicSub">
+            <div class="input-group">
+              <label for="extraOrganicMonths">Extra months (beyond 3)</label>
+              <div class="input-wrap">
+                <input type="number" id="extraOrganicMonths" min="0" step="1" value="3">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Paid Usage -->
+        <div class="section">
+          <div class="section-label">Step 04</div>
+          <h3>Paid ads usage</h3>
+          <p class="helper">If a brand is making money from your content, you should be making more too. +30% of base rate per month, per video.</p>
+
+          <div class="toggle-row">
+            <div>
+              <span class="label-text">Paid usage (brand running ads)</span>
+              <span class="label-sub">+30% of base rate × months × videos</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="paidUsage">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="sub-input" id="paidUsageSub">
+            <div class="input-group">
+              <label for="paidMonths">How many months?</label>
+              <div class="input-wrap">
+                <input type="number" id="paidMonths" min="0" step="1" value="3">
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-row" style="margin-top:18px;">
+            <div>
+              <span class="label-text">Whitelisting / dark posting</span>
+              <span class="label-sub">Ads run through your handle — same rate as paid usage</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="whitelisting">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="sub-input" id="whitelistingSub">
+            <div class="input-group">
+              <label for="whitelistMonths">How many months?</label>
+              <div class="input-wrap">
+                <input type="number" id="whitelistMonths" min="0" step="1" value="3">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Add-Ons -->
+        <div class="section">
+          <div class="section-label">Step 05</div>
+          <h3>Add-ons</h3>
+          <p class="helper">Easy upsells that scale your income without much extra work.</p>
+
+          <div class="toggle-row">
+            <div>
+              <span class="label-text">Hook variations</span>
+              <span class="label-sub">Same video, different hook — $50 each</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="hooks">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="sub-input" id="hooksSub">
+            <div class="input-group">
+              <label for="numHooks">How many extra hooks?</label>
+              <div class="input-wrap">
+                <input type="number" id="numHooks" min="0" step="1" value="2">
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-row" style="margin-top:18px;">
+            <div>
+              <span class="label-text">License raw footage to brand</span>
+              <span class="label-sub">+50% of base rate, per video</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="rawFootage">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 6: Shoot Expenses -->
+        <div class="section">
+          <div class="section-label">Step 06</div>
+          <h3>Shoot expenses</h3>
+          <p class="helper">Pass-through costs you'll need to cover for the shoot. Add anything that should be reimbursed in your quote.</p>
+
+          <div class="toggle-row">
+            <div>
+              <span class="label-text">Add shoot expenses to quote</span>
+              <span class="label-sub">Travel, props, models, gear, etc.</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="hasExpenses">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="sub-input" id="expensesSub">
+            <div class="input-group">
+              <label for="exp-travel">Travel (flights, rideshare)</label>
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="exp-travel" min="0" step="10" value="0">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="exp-gas">Gas / mileage</label>
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="exp-gas" min="0" step="5" value="0">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="exp-props">Props / styling</label>
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="exp-props" min="0" step="10" value="0">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="exp-models">Models / actors</label>
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="exp-models" min="0" step="25" value="0">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="exp-assistants">Assistants</label>
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="exp-assistants" min="0" step="25" value="0">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="exp-gear">Gear / equipment rental</label>
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="exp-gear" min="0" step="25" value="0">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="exp-other">Other expenses</label>
+              <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="exp-other" min="0" step="10" value="0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 7: Perpetuity -->
+        <div class="section">
+          <div class="section-label">Step 07</div>
+          <h3>Perpetuity / unlimited usage</h3>
+          <p class="helper">If a brand insists on in-perpetuity rights, charge for 3 full years (36 months) of usage.</p>
+
+          <div class="toggle-row">
+            <div>
+              <span class="label-text">Brand wants in-perpetuity rights</span>
+              <span class="label-sub">Calculates 36 months × 30% × videos</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="perpetuity">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="warning-box">
+            <strong>Heads up — we don't recommend this.</strong>
+            Brands keep making money off your content forever without paying you again. If you absolutely have to grant perpetuity, charging 3 years' worth of licensing makes sure you're properly compensated upfront.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SUMMARY CARD -->
+      <div class="card summary-card">
+        <div class="summary-header">
+          <div class="eyebrow">Your Quote</div>
+          <h2>Ready to Send</h2>
+        </div>
+
+        <div class="summary-body">
+          <div class="line-items" id="lineItems"></div>
+
+          <div class="total-block">
+            <div class="total-label">Total Quote</div>
+            <div class="total-amount" id="totalAmount">$0</div>
+            <div class="per-video" id="perVideo"></div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" onclick="window.print()">Save PDF</button>
+            <button class="btn primary" onclick="copyQuote()" id="copyBtn">Copy Summary</button>
+          </div>
+
+          <div class="tip">
+            <strong>Reminder:</strong> Avoid in-perpetuity licensing whenever possible. Quote 1–3 month terms and set a reminder to renew. Brands can keep posts live after a license expires, but cannot repost or reuse without a renewal.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="stamp">
+        <img src="https://lh3.googleusercontent.com/d/1snOdd9TyL2LPvong8AxBLp14BSCfZw-i=w800" alt="The Creator Passport postmark">
+      </div>
+      <div class="copyright">
+        <div class="copy-line">© 2026 The Creator Passport® LLC · All Rights Reserved</div>
+        <div class="copy-fineprint">
+          The Creator Passport® is a registered trademark of The Creator Passport LLC. This pricing calculator is the exclusive property of The Creator Passport LLC and is licensed solely for use by registered students. Unauthorized distribution, reproduction, or sharing is prohibited without written permission.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="stripe-bar" style="margin-top:0;"></div>
+
+<script>
+  // Recommended base rates by experience level
+  const baseRates = {
+    beginner: 250,
+    intermediate: 600,
+    advanced: 1500
+  };
+
+  // Wire up experience level → base rate suggestion
+  document.querySelectorAll('input[name="experience"]').forEach(input => {
+    input.addEventListener('change', (e) => {
+      document.getElementById('baseRate').value = baseRates[e.target.value];
+      calculate();
+    });
+  });
+
+  // Conditional sub-inputs
+  const conditionalToggles = [
+    { toggle: 'extendedOrganic', sub: 'extendedOrganicSub' },
+    { toggle: 'paidUsage', sub: 'paidUsageSub' },
+    { toggle: 'whitelisting', sub: 'whitelistingSub' },
+    { toggle: 'hooks', sub: 'hooksSub' },
+    { toggle: 'hasExpenses', sub: 'expensesSub' }
+  ];
+
+  conditionalToggles.forEach(({ toggle, sub }) => {
+    document.getElementById(toggle).addEventListener('change', (e) => {
+      document.getElementById(sub).classList.toggle('show', e.target.checked);
+      calculate();
+    });
+  });
+
+  // Recalculate on any input change
+  document.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', calculate);
+    input.addEventListener('change', calculate);
+  });
+
+  function fmt(n) {
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+
+  function calculate() {
+    const baseRate = parseFloat(document.getElementById('baseRate').value) || 0;
+    const numVideos = Math.max(1, parseInt(document.getElementById('numVideos').value) || 1);
+    const packageDiscount = document.getElementById('packageDiscount').checked;
+    const extendedOrganic = document.getElementById('extendedOrganic').checked;
+    const extraOrganicMonths = Math.max(0, parseInt(document.getElementById('extraOrganicMonths').value) || 0);
+    const paidUsage = document.getElementById('paidUsage').checked;
+    const paidMonths = Math.max(0, parseInt(document.getElementById('paidMonths').value) || 0);
+    const whitelisting = document.getElementById('whitelisting').checked;
+    const whitelistMonths = Math.max(0, parseInt(document.getElementById('whitelistMonths').value) || 0);
+    const hooks = document.getElementById('hooks').checked;
+    const numHooks = Math.max(0, parseInt(document.getElementById('numHooks').value) || 0);
+    const rawFootage = document.getElementById('rawFootage').checked;
+    const hasExpenses = document.getElementById('hasExpenses').checked;
+    const perpetuity = document.getElementById('perpetuity').checked;
+
+    // Shoot expenses
+    const expenseFields = {
+      'Travel': 'exp-travel',
+      'Gas': 'exp-gas',
+      'Props': 'exp-props',
+      'Models': 'exp-models',
+      'Assistants': 'exp-assistants',
+      'Gear': 'exp-gear',
+      'Other': 'exp-other'
+    };
+    let expenseTotal = 0;
+    let expenseLabels = [];
+    if (hasExpenses) {
+      Object.entries(expenseFields).forEach(([label, id]) => {
+        const val = parseFloat(document.getElementById(id).value) || 0;
+        if (val > 0) {
+          expenseTotal += val;
+          expenseLabels.push(label);
+        }
+      });
+    }
+
+    const baseProduction = baseRate * numVideos;
+    const discount = packageDiscount ? baseProduction * 0.10 : 0;
+
+    const organicFee = extendedOrganic ? baseRate * 0.15 * extraOrganicMonths * numVideos : 0;
+    const paidUsageFee = paidUsage ? baseRate * 0.30 * paidMonths * numVideos : 0;
+    const whitelistFee = whitelisting ? baseRate * 0.30 * whitelistMonths * numVideos : 0;
+    const hookFee = hooks ? 50 * numHooks : 0;
+    const rawFootageFee = rawFootage ? baseRate * 0.50 * numVideos : 0;
+    const perpetuityFee = perpetuity ? baseRate * 0.30 * 36 * numVideos : 0;
+
+    const total = baseProduction - discount + organicFee + paidUsageFee + whitelistFee + hookFee + rawFootageFee + expenseTotal + perpetuityFee;
+
+    const items = [];
+    items.push({
+      label: `Production fee`,
+      sub: `${numVideos} video${numVideos > 1 ? 's' : ''} × ${fmt(baseRate)}`,
+      amount: fmt(baseProduction)
+    });
+
+    if (packageDiscount) {
+      items.push({
+        label: `Package discount (10%)`,
+        sub: `Bundle savings`,
+        amount: '−' + fmt(discount),
+        cls: 'discount'
+      });
+    }
+
+    if (extendedOrganic && extraOrganicMonths > 0) {
+      items.push({
+        label: `Extended organic licensing`,
+        sub: `${extraOrganicMonths} month${extraOrganicMonths > 1 ? 's' : ''} × 15% × ${numVideos} video${numVideos > 1 ? 's' : ''}`,
+        amount: fmt(organicFee)
+      });
+    }
+
+    if (paidUsage && paidMonths > 0) {
+      items.push({
+        label: `Paid ads usage`,
+        sub: `${paidMonths} month${paidMonths > 1 ? 's' : ''} × 30% × ${numVideos} video${numVideos > 1 ? 's' : ''}`,
+        amount: fmt(paidUsageFee)
+      });
+    }
+
+    if (whitelisting && whitelistMonths > 0) {
+      items.push({
+        label: `Whitelisting / dark posting`,
+        sub: `${whitelistMonths} month${whitelistMonths > 1 ? 's' : ''} × 30% × ${numVideos} video${numVideos > 1 ? 's' : ''}`,
+        amount: fmt(whitelistFee)
+      });
+    }
+
+    if (hooks && numHooks > 0) {
+      items.push({
+        label: `Hook variations`,
+        sub: `${numHooks} hook${numHooks > 1 ? 's' : ''} × $50`,
+        amount: fmt(hookFee)
+      });
+    }
+
+    if (rawFootage) {
+      items.push({
+        label: `Raw footage license`,
+        sub: `50% × ${numVideos} video${numVideos > 1 ? 's' : ''}`,
+        amount: fmt(rawFootageFee)
+      });
+    }
+
+    if (hasExpenses && expenseTotal > 0) {
+      items.push({
+        label: `Shoot expenses`,
+        sub: expenseLabels.join(' + '),
+        amount: fmt(expenseTotal)
+      });
+    }
+
+    if (perpetuity) {
+      items.push({
+        label: `In-perpetuity rights`,
+        sub: `36 months × 30% × ${numVideos} video${numVideos > 1 ? 's' : ''}`,
+        amount: fmt(perpetuityFee),
+        cls: 'perpetuity'
+      });
+    }
+
+    const container = document.getElementById('lineItems');
+    container.innerHTML = items.map(item => `
+      <div class="line-item ${item.cls || ''}">
+        <div class="label">${item.label}<small>${item.sub}</small></div>
+        <div class="amount">${item.amount}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('totalAmount').textContent = fmt(total);
+    document.getElementById('perVideo').textContent = numVideos > 1
+      ? `≈ ${fmt(total / numVideos)} per video`
+      : '';
+  }
+
+  function copyQuote() {
+    const numVideos = Math.max(1, parseInt(document.getElementById('numVideos').value) || 1);
+    const total = document.getElementById('totalAmount').textContent;
+
+    const lines = ['UGC PROJECT QUOTE', '──────────────────'];
+    document.querySelectorAll('#lineItems .line-item').forEach(el => {
+      const label = el.querySelector('.label').childNodes[0].textContent.trim();
+      const sub = el.querySelector('small')?.textContent || '';
+      const amt = el.querySelector('.amount').textContent;
+      lines.push(`${label} (${sub}): ${amt}`);
+    });
+    lines.push('──────────────────');
+    lines.push(`TOTAL: ${total}`);
+    if (numVideos > 1) lines.push(`Per video: ${document.getElementById('perVideo').textContent.replace('≈ ', '')}`);
+    lines.push('');
+    lines.push('Note: Organic social licensing included for 3 months. Avoid in-perpetuity terms whenever possible.');
+
+    const text = lines.join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy Summary', 1800);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy Summary', 1800);
+    });
+  }
+
+  calculate();
+</script>
+</body>
+</html>
